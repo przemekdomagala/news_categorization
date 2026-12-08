@@ -1,10 +1,10 @@
 # News Topic Classification: Progress Report
 
-*Date: December 8, 2026*
+*December 9, 2026*
 
-We **tuned our first model** and **trained three new ones**: two more that pick one label per article, and one that can give an article several labels.
+We tuned our first model and trained three new ones: two more that pick one label per article, and one that can give an article several labels.
 
-All single-label models use the same data and the same split as before: **12,634** single-label articles, split **70% / 15% / 15%** into training (8,843), validation (1,895) and test (1,896) articles. So every model is tested on **the same 1,896 articles**. As before, we report **accuracy** (share of correct answers) and **macro-F1** (every class counts the same, so the small classes aren't ignored).
+All single-label models use the same data and the same split as before: **12,634** single-label articles, split **70% / 15% / 15%** into training (8,843), validation (1,895) and test (1,896) articles. So every model is tested on **the same 1,896 articles**. As before, we report **accuracy** and **macro-F1**.
 
 ---
 
@@ -12,7 +12,7 @@ All single-label models use the same data and the same split as before: **12,634
 
 Our first model is **TF-IDF + Logistic Regression**. TF-IDF turns each article into scores for its most distinctive words and word pairs. Logistic regression learns a weight for every word and topic, and picks the topic with the highest total.
 
-**What we tuned.** The model has one main setting, `C`. During training the model is penalized for giving words very large weights, so that it doesn't trust words that only appear by coincidence in a few training articles. `C` controls this:
+The model has one main setting, `C`. During training the model is penalized for giving words very large weights, so that it doesn't trust words that only appear by coincidence in a few training articles. `C` controls this:
 
 - **small `C`**: strong penalty, so the model is cautious and relies only on very clear words;
 - **large `C`**: weak penalty, so the model fits the training articles more closely.
@@ -41,7 +41,7 @@ We chose `C = 100`. It is the largest value we tried, but the gain is already le
 
 ### 2.1 Linear SVM (`svm_model.ipynb`)
 
-A **Support Vector Machine** gets exactly the same TF-IDF word scores as the first model. Only the classifier is different. Logistic regression estimates how likely each topic is. An SVM instead looks for the boundary between topics that leaves the **widest possible gap** between them.
+A **Support Vector Machine** gets exactly the same TF-IDF word scores as the first model. Only the classifier is different. Logistic regression estimates how likely each topic is. An SVM looks for the boundary between topics that leaves the **widest possible gap** between them.
 
 The SVM has the same kind of `C` setting. We tried four values on validation and picked `C = 1.0`.
 
@@ -73,13 +73,13 @@ DistilBERT was already trained on a large amount of general English text. We **f
 
 DistilBERT made **122 mistakes** on the test articles.
 
-**One limitation.** DistilBERT can read at most **512 tokens**. A token is a word or a piece of a word. **64% of our articles are longer** and lose their ending. The title and the first paragraphs are always kept, and in news articles these usually say what the story is about. The TF-IDF models read every word and score about the same, which suggests the missing endings don't matter much.
+**One limitation.** DistilBERT can read at most **512 tokens**. A token is a word or a piece of a word. **64% of our articles are longer** and lose their ending. The title and the first paragraphs are always kept, and in news articles these usually say what the stteaory is about. The TF-IDF models read every word and score about the same, which suggests the missing endings don't matter much.
 
 ### 2.3 Multi-label model (`multilabel_model.ipynb`)
 
-**Why.** 2,761 articles belong to **two or more** topics, for example a story about a footballer's business deal. Our single-label models leave these out. This model is trained on **all 15,395 articles** and may give one article several labels.
+2,761 articles belong to **two or more** topics, for example a story about a footballer's business deal. Our single-label models leave these out. This model is trained on **all 15,395 articles** and may give one article several labels.
 
-**What it is.** **One-vs-rest Logistic Regression.** Instead of one model choosing among 8 topics, there are **8 small yes/no models**, one per topic: "is this article about sports?", "is it about health?", and so on. An article gets every label whose model says "yes". All eight use the same TF-IDF features as the first model.
+**One-vs-rest Logistic Regression.** There are **8 small yes/no models**, one per topic: "is this article about sports?", "is it about health?", and so on. An article gets every label whose model says "yes". All eight use the same TF-IDF features as the first model.
 
 **Tuning.** Two things were chosen on the validation set:
 
@@ -88,7 +88,7 @@ DistilBERT made **122 mistakes** on the test articles.
 
 **Data split.** The single-label articles were split exactly as for the other models, so the same 1,896 test articles are included. The multi-label articles were split 70/15/15 separately and added to each part. The test set has **2,311 articles** (1,896 single-label + 415 multi-label).
 
-**How it is measured.** With several labels per article, "correct" is not a simple yes or no, so we use several measures:
+With several labels per article, we use several measures:
 
 - **Micro-F1**: counts every single yes/no decision equally, so big labels like sports have more influence.
 - **Macro-F1**: the average over the 8 labels, so each label counts the same.
@@ -113,7 +113,7 @@ DistilBERT made **122 mistakes** on the test articles.
 | business & finance | 0.790 |
 | politics & society | 0.723 |
 
-**What we see:**
+
 * **Single-label articles.** If we take only the most likely label, the model scores **accuracy 0.928 / macro-F1 0.905** on the 1,896 single-label test articles. That is only about 1 point below the single-label models, even though its training also included the harder boundary articles.
 * **Multi-label articles.** The full set of labels is exactly right for **50.4%** of them. Often the model finds one of the correct labels but **misses the second one**.
 * **Weakest labels.** *Business & finance* and *politics & society* are the hardest. These are the labels that most often appear together with other topics.
