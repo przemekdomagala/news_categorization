@@ -33,7 +33,7 @@ We chose `C = 100`. It is the largest value we tried, but the gain is already le
 | **Test macro-F1** | 0.880 | **0.917** |
 | Test mistakes (of 1,896) | 178 | 123 |
 
-**One setting gave almost 4 points of macro-F1.** TF-IDF values are small numbers, so with the default `C` the model was held back too much. The weak classes gained the most: *politics & society* went from 0.782 to **0.874** and *business & finance* from 0.830 to **0.881**.
+**One setting gave almost 0.040 higher macro-F1.** TF-IDF values are small numbers, so with the default `C` the model was held back too much. The weak classes gained the most: *politics & society* went from 0.782 to **0.874** and *business & finance* from 0.830 to **0.881**.
 
 ---
 
@@ -114,7 +114,7 @@ With several labels per article, we use several measures:
 | politics & society | 0.723 |
 
 
-* **Single-label articles.** If we take only the most likely label, the model scores **accuracy 0.928 / macro-F1 0.905** on the 1,896 single-label test articles. That is only about 1 point below the single-label models, even though its training also included the harder boundary articles.
+* **Single-label articles.** If we take only the most likely label, the model scores **accuracy 0.928 / macro-F1 0.905** on the 1,896 single-label test articles. That is only about ~0.01 below the single-label models, even though its training also included the harder boundary articles.
 * **Multi-label articles.** The full set of labels is exactly right for **50.4%** of them. Often the model finds one of the correct labels but **misses the second one**.
 * **Weakest labels.** *Business & finance* and *politics & society* are the hardest. These are the labels that most often appear together with other topics.
 
