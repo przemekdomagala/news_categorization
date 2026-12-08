@@ -149,5 +149,5 @@ F1 per class (best in bold):
 
 ## 4. Next Steps
 
-1. **Move all the code into notebook(s).** The data download, export and cleaning steps are still separate Python scripts.
+1. **Move all the code from python scripts to notebook(s).**
 2. **Prepare conclusions and the final report.**
