@@ -8,7 +8,7 @@ All single-label models use the same data and the same split as before: **12,634
 
 ---
 
-## 1. Tuning the first model (`baseline_model.ipynb`)
+## 1. Tuning the first model (`01_baseline_model.ipynb`)
 
 Our first model is **TF-IDF + Logistic Regression**. TF-IDF turns each article into scores for its most distinctive words and word pairs. Logistic regression learns a weight for every word and topic, and picks the topic with the highest total.
 
@@ -39,7 +39,7 @@ We chose `C = 100`. It is the largest value we tried, but the gain is already le
 
 ## 2. New models
 
-### 2.1 Linear SVM (`svm_model.ipynb`)
+### 2.1 Linear SVM (`02_svm_model.ipynb`)
 
 A **Support Vector Machine** gets exactly the same TF-IDF word scores as the first model. Only the classifier is different. Logistic regression estimates how likely each topic is. An SVM looks for the boundary between topics that leaves the **widest possible gap** between them.
 
@@ -55,7 +55,7 @@ The SVM has the same kind of `C` setting. We tried four values on validation and
 
 The SVM made **118 mistakes** on the 1,896 test articles.
 
-### 2.2 DistilBERT (`distilbert_model.ipynb`)
+### 2.2 DistilBERT (`03_distilbert_model.ipynb`)
 
 The TF-IDF models only count words and word pairs, and ignore the order of the text. **DistilBERT** is a pre-trained **transformer**, a smaller, faster version of Google's BERT. It reads words in order and understands each word **in the context of the words around it**. For example, it can tell "a football club's finances" apart from "football".
 
@@ -75,7 +75,7 @@ DistilBERT made **122 mistakes** on the test articles.
 
 **One limitation.** DistilBERT can read at most **512 tokens**. A token is a word or a piece of a word. **64% of our articles are longer** and lose their ending. The title and the first paragraphs are always kept, and in news articles these usually say what the stteaory is about. The TF-IDF models read every word and score about the same, which suggests the missing endings don't matter much.
 
-### 2.3 Multi-label model (`multilabel_model.ipynb`)
+### 2.3 Multi-label model (`04_multilabel_model.ipynb`)
 
 2,761 articles belong to **two or more** topics, for example a story about a footballer's business deal. Our single-label models leave these out. This model is trained on **all 15,395 articles** and may give one article several labels.
 
@@ -129,7 +129,7 @@ With several labels per article, we use several measures:
 | **TF-IDF + Logistic Regression** | **0.935** | **0.917** | **123** |
 | **TF-IDF + Linear SVM** | **0.938** | **0.918** | **118** |
 | **DistilBERT** | **0.936** | **0.915** | **122** |
-| Multi-label model, most likely label only | 0.928 | 0.905 | – |
+| Multi-label model, most likely label only | 0.928 | 0.905 | - |
 
 F1 per class (best in bold):
 

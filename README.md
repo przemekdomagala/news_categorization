@@ -1,100 +1,43 @@
-# Pobieranie artykułów z FreeNewsAPI
+# Kategoryzacja artykułów prasowych
 
-Skrypty pobierają angielskie artykuły z [FreeNewsAPI](https://www.freenewsapi.io/) z podziałem na topic.
-Dane służą do projektu data mining: na podstawie treści artykułu przewidujemy jego topic.
+Projekt data mining: na podstawie tytułu i treści angielskiego artykułu przewidujemy jego kategorię (8 grup tematycznych).
+Dane to zebrany przez nas zbiór artykułów z [FreeNewsAPI](https://www.freenewsapi.io/).
 
-## Wymagania
+## Zawartość
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (sam pobierze Pythona 3.14 i zależności)
-- własny klucz API z freenewsapi.io
+| Plik | Co robi |
+|---|---|
+| `data/articles.csv` | zebrany zbiór danych (17 046 artykułów), punkt wyjścia |
+| `00_data_preparation.ipynb` | eksploracja danych, czyszczenie tekstu, filtr długości, scalanie duplikatów, mapowanie 63 topiców API na 8 etykiet; zapisuje `data/clean/articles.csv` i `data/clean/articles_single.csv` |
+| `01_baseline_model.ipynb` | TF-IDF + regresja logistyczna (model bazowy, strojenie) |
+| `02_svm_model.ipynb` | TF-IDF + liniowy SVM |
+| `03_distilbert_model.ipynb` | fine-tuning DistilBERT |
+| `04_multilabel_model.ipynb` | model wieloetykietowy |
+| `raport.md` | opis wyników |
 
-## Instalacja
+Każdy notatnik jest też wyeksportowany do HTML (ten sam plik z rozszerzeniem `.html`).
 
-W katalogu projektu:
+## Uruchomienie
+
+Wymagany [uv](https://docs.astral.sh/uv/getting-started/installation/), który sam pobierze Pythona i zależności:
 
 ```bash
 uv sync
 ```
 
-Utwórz plik `.env` obok skryptów:
+Notatniki uruchamiamy w kolejności numerów, z katalogu projektu. `00` musi być pierwszy, bo tworzy pliki,
+z których korzystają pozostałe. `03` (DistilBERT) najlepiej uruchamiać na GPU.
 
-```
-API_KEY=twoj_klucz
-```
-
-Nie wysyłaj nikomu pliku `.env` i nie wrzucaj go do repozytorium.
-
-## Pobieranie
+Eksport do HTML:
 
 ```bash
-uv run python download_news.py --target 12000
+uvx --from nbconvert --with ipython jupyter-nbconvert --to html 00_data_preparation.ipynb 01_baseline_model.ipynb 02_svm_model.ipynb 03_distilbert_model.ipynb 04_multilabel_model.ipynb
 ```
 
-`--target` to docelowa liczba artykułów z treścią (domyślnie 12000).
+## Dane
 
-Dłuższe pobieranie w tle:
-
-```bash
-# macOS (caffeinate blocks sleep, but not when the lid is closed)
-nohup caffeinate -i uv run python -u download_news.py --target 12000 >> download.log 2>&1 &
-
-# Linux
-nohup uv run python -u download_news.py --target 12000 >> download.log 2>&1 &
-```
-
-Na Windowsie uruchom zwykłe polecenie w osobnym oknie terminala i wyłącz usypianie komputera.
-
-Postęp na macOS i Linuksie:
-
-```bash
-tail -f download.log
-```
-
-Zatrzymanie na macOS i Linuksie:
-
-```bash
-pkill -f download_news.py
-```
-
-W terminalu na pierwszym planie wystarczy `Ctrl+C`.
-
-## Ile to trwa
-
-API pozwala na 2 zapytania na sekundę i 5000 zapytań dziennie. `/news` zwraca tylko tytuły,
-więc treść każdego artykułu to osobne zapytanie do `/details`.
-
-- 5000 zapytań to około 50 minut pracy i około 4500 artykułów.
-- 12 000 artykułów od zera wymaga około 13 000 zapytań, czyli trzech dziennych limitów.
-
-Po wyczerpaniu limitu skrypt sam czeka na reset, więc komputer musi w tym czasie być włączony.
-Zgodnie z regulaminem API nie obchodź limitu dodatkowymi kontami ani kluczami.
-
-## Przerywanie i wznawianie
-
-Postęp jest zapisywany na bieżąco w `data/news.sqlite`. Po ponownym uruchomieniu skrypt idzie dalej
-od miejsca, w którym skończył, także z wyższym `--target`.
-
-- Nie usuwaj `data/news.sqlite`, bo pobieranie zacznie się od zera.
-- Nie uruchamiaj dwóch kopii skryptu naraz.
-- Nie przenoś ani nie zmieniaj nazwy katalogu projektu w trakcie działania skryptu, także podczas oczekiwania na reset limitu. Najpierw go zatrzymaj.
-
-## Eksport danych
-
-```bash
-uv run python export_dataset.py
-```
-
-Eksport można uruchomić także w trakcie pobierania. Trzeba go powtórzyć, aby objął nowe artykuły.
-
-| Plik | Zawartość |
-|---|---|
-| `data/articles.csv` | wszystkie artykuły, topiki rozdzielone znakiem `\|` |
-| `data/by_topic/<topic>.jsonl` | artykuły danego topicu |
-
-Eksport pomija treści krótsze niż 200 znaków i duplikaty treści.
-Artykuł może mieć kilka topiców, więc może występować w kilku plikach `by_topic`.
-
-## Regulamin
+`data/articles.csv` powstał z bazy pobranej przez API. Już przy tym eksporcie odrzucone zostały treści krótsze
+niż 200 znaków, identyczne treści oraz artykuły bez topicu. Dalsza obróbka jest w `00_data_preparation.ipynb`.
 
 Regulamin API dopuszcza użycie badawcze i akademickie, ale zakazuje republikowania pełnych artykułów.
-Nie publikuj pobranego zbioru, np. w publicznym repozytorium.
+Nie publikuj zbioru, np. w publicznym repozytorium (`data/` jest w `.gitignore`).
