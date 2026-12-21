@@ -1,43 +1,44 @@
-# Kategoryzacja artykułów prasowych
+# News Topic Classification
 
-Projekt data mining: na podstawie tytułu i treści angielskiego artykułu przewidujemy jego kategorię (8 grup tematycznych).
-Dane to zebrany przez nas zbiór artykułów z [FreeNewsAPI](https://www.freenewsapi.io/).
+A data mining project: from the title and body of an English news article we predict its topic (8 topic groups).
+The data is a dataset of articles we collected from [FreeNewsAPI](https://www.freenewsapi.io/).
 
-## Zawartość
+## Contents
 
-| Plik | Co robi |
+| File | What it does |
 |---|---|
-| `data/articles.csv` | zebrany zbiór danych (17 046 artykułów), punkt wyjścia |
-| `00_data_preparation.ipynb` | eksploracja danych, czyszczenie tekstu, filtr długości, scalanie duplikatów, mapowanie 63 topiców API na 8 etykiet; zapisuje `data/clean/articles.csv` i `data/clean/articles_single.csv` |
-| `01_baseline_model.ipynb` | TF-IDF + regresja logistyczna (model bazowy, strojenie) |
-| `02_svm_model.ipynb` | TF-IDF + liniowy SVM |
-| `03_distilbert_model.ipynb` | fine-tuning DistilBERT |
-| `04_multilabel_model.ipynb` | model wieloetykietowy |
-| `raport.md` | opis wyników |
+| `data/articles.csv` | the collected dataset (17,046 articles), the starting point |
+| `00_data_preparation.ipynb` | data exploration, text cleaning, length filter, merging duplicates, mapping 63 API topics onto 8 labels; writes `data/clean/articles.csv` and `data/clean/articles_single.csv` |
+| `01_baseline_model.ipynb` | TF-IDF + logistic regression (baseline, tuning) |
+| `02_svm_model.ipynb` | TF-IDF + linear SVM |
+| `03_distilbert_model.ipynb` | fine-tuned DistilBERT |
+| `04_multilabel_model.ipynb` | multi-label model |
+| `raport.md` | description of the results |
 
-Każdy notatnik jest też wyeksportowany do HTML (ten sam plik z rozszerzeniem `.html`).
+Every notebook is also exported to HTML (the same file name with the `.html` extension).
 
-## Uruchomienie
+## Running
 
-Wymagany [uv](https://docs.astral.sh/uv/getting-started/installation/), który sam pobierze Pythona i zależności:
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/), which downloads Python and the dependencies:
 
 ```bash
 uv sync
 ```
 
-Notatniki uruchamiamy w kolejności numerów, z katalogu projektu. `00` musi być pierwszy, bo tworzy pliki,
-z których korzystają pozostałe. `03` (DistilBERT) najlepiej uruchamiać na GPU.
+Run the notebooks in numerical order, from the project directory. `00` must run first, because it creates the files
+the other notebooks read. `03` (DistilBERT) should be run on a GPU.
 
-Eksport do HTML:
+Export to HTML:
 
 ```bash
 uvx --from nbconvert --with ipython jupyter-nbconvert --to html 00_data_preparation.ipynb 01_baseline_model.ipynb 02_svm_model.ipynb 03_distilbert_model.ipynb 04_multilabel_model.ipynb
 ```
 
-## Dane
+## Data
 
-`data/articles.csv` powstał z bazy pobranej przez API. Już przy tym eksporcie odrzucone zostały treści krótsze
-niż 200 znaków, identyczne treści oraz artykuły bez topicu. Dalsza obróbka jest w `00_data_preparation.ipynb`.
+`data/articles.csv` was exported from the database we downloaded through the API. That export already dropped bodies
+shorter than 200 characters, identical bodies, and articles with no topic. All further processing is in
+`00_data_preparation.ipynb`.
 
-Regulamin API dopuszcza użycie badawcze i akademickie, ale zakazuje republikowania pełnych artykułów.
-Nie publikuj zbioru, np. w publicznym repozytorium (`data/` jest w `.gitignore`).
+The API terms of use allow research and academic use, but forbid republishing full articles.
+Do not publish the dataset, for example in a public repository (`data/` is in `.gitignore`).
